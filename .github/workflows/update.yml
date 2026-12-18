@@ -1,0 +1,37 @@
+name: Update Bucharest Flights
+
+on:
+  schedule:
+    # Runs every 30 minutes (UTC)
+    - cron: "*/30 * * * *"
+  workflow_dispatch: # Lets you trigger it manually from the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          pip install -U camoufox
+          python -m camoufox fetch
+
+      - name: Run scraper
+        run: python fetch.py
+
+      - name: Commit and push updated JSON
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add flights_*.json
+          git diff --staged --quiet || (git commit -m "Update flights $(date -u +'%Y-%m-%d %H:%M UTC')" && git push)
