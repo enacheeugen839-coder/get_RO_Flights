@@ -26,6 +26,7 @@ jobs:
 
       - name: Install dependencies
         run: |
+          sudo apt-get update && sudo apt-get install -y xvfb ffmpeg
           pip install -U camoufox
           python -m camoufox fetch
 
